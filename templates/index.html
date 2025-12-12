@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pneumonia Detection</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2f7;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #003366;
+    }
+    .upload-box {
+      background: #fff;
+      padding: 30px;
+      margin: 30px auto;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      width: 60%;
+    }
+    input[type="file"] {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      width: 80%;
+    }
+    button {
+      background-color: #0052cc;
+      color: white;
+      padding: 10px 25px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #003d99;
+    }
+    .result-box {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .card {
+      background: white;
+      width: 240px;
+      margin: 15px;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    .card img {
+      width: 200px;
+      height: 200px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+    .label-normal { color: green; font-weight: bold; }
+    .label-pneumonia { color: red; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>🩺 Pneumonia Detection from Folder</h1>
+
+  <div class="upload-box">
+    <form action="/predict" method="post" enctype="multipart/form-data">
+      <p><b>Upload ZIP file containing chest X-ray images:</b></p>
+      <input type="file" name="zipfile" accept=".zip" required><br><br>
+      <button type="submit">Predict</button>
+    </form>
+  </div>
+
+  {% if results %}
+  <h2>Prediction Results</h2>
+  <div class="result-box">
+    {% for item in results %}
+      <div class="card">
+        {% if item.path %}
+          <img src="{{ item.path }}" alt="{{ item.filename }}">
+        {% else %}
+          <div style="height:200px;display:flex;align-items:center;justify-content:center;">❌</div>
+        {% endif %}
+        <h3>{{ item.filename }}</h3>
+        {% if item.label == 'NORMAL' %}
+          <p class="label-normal">🫁 {{ item.label }}</p>
+        {% elif item.label == 'PNEUMONIA' %}
+          <p class="label-pneumonia">🩸 {{ item.label }}</p>
+        {% else %}
+          <p>{{ item.label }}</p>
+        {% endif %}
+        <p>Confidence: {{ item.confidence }}%</p>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</body>
+</html>
